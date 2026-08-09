@@ -1,0 +1,63 @@
+{% extends 'sales_app/base.html' %}
+
+{% block title %}Future Forecast Workspace | Sales Forecasting System{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2 style="font-size: 1.6rem; font-weight: 800; margin-bottom: 0.5rem;">🔮 Future Sales Forecast Workspace</h2>
+    <p style="color: var(--text-secondary);">
+        Generate multi-step future sales predictions using iterative lag feature synthesis and the saved Joblib pipeline model.
+    </p>
+</div>
+
+<div class="table-card" style="margin-bottom: 1.5rem;">
+    <form method="post" style="display: flex; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap;">
+        {% csrf_token %}
+        <div style="flex: 1; min-width: 250px;">
+            <label class="form-label">Select Forecast Time Horizon</label>
+            {{ form.forecast_days }}
+        </div>
+        <button type="submit" class="btn btn-primary" style="padding: 0.75rem 1.75rem;">
+            ⚡ Update Forecast Horizon
+        </button>
+    </form>
+</div>
+
+{% if chart_b64 %}
+<div class="chart-card" style="margin-bottom: 2rem;">
+    <div class="chart-header">
+        <h3 class="chart-title">Future Projected Sales Trajectory (Next {{ days }} Days)</h3>
+        <span class="badge badge-success">Live Forecast</span>
+    </div>
+    <img src="{{ chart_b64 }}" class="chart-img" alt="Future Sales Forecast Chart">
+</div>
+{% endif %}
+
+<div class="table-card">
+    <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">📋 Detailed Forecast Prediction Table</h3>
+    <table class="styled-table">
+        <thead>
+            <tr>
+                <th>Step #</th>
+                <th>Target Forecast Date</th>
+                <th>Predicted Sales Revenue ($)</th>
+                <th>Trained Model Used</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in forecasts %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><strong>{{ item.date }}</strong></td>
+                <td style="color: var(--accent-emerald); font-weight: 700;">${{ item.forecasted_sales|floatformat:2 }}</td>
+                <td><span class="badge badge-cyan">{{ item.model_used }}</span></td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align: center; color: var(--text-muted);">No forecast results available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

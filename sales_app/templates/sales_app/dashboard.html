@@ -1,0 +1,131 @@
+{% extends 'sales_app/base.html' %}
+
+{% block title %}Dashboard | Sales Forecasting System{% endblock %}
+
+{% block content %}
+{% if not has_data %}
+    <div class="empty-state">
+        <div style="font-size: 3.5rem; margin-bottom: 1rem;">📊</div>
+        <h2 class="empty-title">Welcome to SalesPredict AI</h2>
+        <p class="empty-desc">No historical sales data found in the system. Upload your CSV dataset or load the built-in sample dataset to start analyzing trends and training models.</p>
+        <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem;">
+            <a href="{% url 'upload_csv' %}" class="btn btn-primary">📁 Upload Sales CSV</a>
+            <a href="{% url 'load_sample_data' %}" class="btn btn-secondary">🚀 Load 2-Year Sample Dataset</a>
+        </div>
+    </div>
+{% else %}
+    <!-- KPI Stats Bar -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Historical Revenue</div>
+            <div class="stat-value">${{ total_sales|floatformat:2 }}</div>
+            <div class="stat-subtext">Across {{ total_records }} transaction entries</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Daily Average Sales</div>
+            <div class="stat-value">${{ avg_daily_sales|floatformat:2 }}</div>
+            <div class="stat-subtext">{{ total_days }} Total Historical Days</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Best ML Model</div>
+            <div class="stat-value" style="font-size: 1.5rem; color: var(--accent-cyan);">{{ best_model_name }}</div>
+            <div class="stat-subtext">Selected by evaluation metrics</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Best Model R² Score</div>
+            <div class="stat-value" style="color: var(--accent-emerald);">{{ best_r2 }}</div>
+            <div class="stat-subtext">RMSE: ${{ best_rmse }}</div>
+        </div>
+    </div>
+
+    <!-- Charts Grid (Requirement 8: Sales trends, Actual vs predicted, Future forecast, Model comparison) -->
+    <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 1.25rem;">📈 Analytics & Forecast Visualizations</h2>
+    
+    <div class="charts-grid">
+        <!-- Chart 1: Historical Sales Trends -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3 class="chart-title">Sales Trends (Daily & 30-Day Moving Average)</h3>
+                <span class="badge badge-cyan">Historical</span>
+            </div>
+            {% if charts.sales_trends %}
+                <img src="{{ charts.sales_trends }}" class="chart-img" alt="Sales Trends Chart">
+            {% else %}
+                <p style="color: var(--text-muted); text-align: center; padding: 2rem;">Chart loading...</p>
+            {% endif %}
+        </div>
+
+        <!-- Chart 2: Actual vs Predicted Sales -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3 class="chart-title">Actual vs Predicted Sales (Test Set)</h3>
+                <span class="badge badge-purple">Evaluation</span>
+            </div>
+            {% if charts.actual_vs_predicted %}
+                <img src="{{ charts.actual_vs_predicted }}" class="chart-img" alt="Actual vs Predicted Chart">
+            {% else %}
+                <p style="color: var(--text-muted); text-align: center; padding: 2rem;">Chart loading...</p>
+            {% endif %}
+        </div>
+
+        <!-- Chart 3: Future Forecast -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3 class="chart-title">Future Sales Forecast</h3>
+                <span class="badge badge-success">Projection</span>
+            </div>
+            {% if charts.future_forecast %}
+                <img src="{{ charts.future_forecast }}" class="chart-img" alt="Future Forecast Chart">
+            {% else %}
+                <p style="color: var(--text-muted); text-align: center; padding: 2rem;">Chart loading...</p>
+            {% endif %}
+        </div>
+
+        <!-- Chart 4: Model Comparison -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3 class="chart-title">Model Metric Comparison (MAE, RMSE, R²)</h3>
+                <span class="badge badge-cyan">Performance</span>
+            </div>
+            {% if charts.model_comparison %}
+                <img src="{{ charts.model_comparison }}" class="chart-img" alt="Model Comparison Chart">
+            {% else %}
+                <p style="color: var(--text-muted); text-align: center; padding: 2rem;">Chart loading...</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Future Forecasts Table -->
+    <div class="table-card">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+            <h3 style="font-size: 1.25rem; font-weight: 700;">🔮 Next 10 Days Forecast Preview</h3>
+            <a href="{% url 'forecast_workspace' %}" class="btn btn-secondary" style="padding: 0.4rem 0.85rem; font-size: 0.85rem;">View Full Forecast Workspace &rarr;</a>
+        </div>
+        <table class="styled-table">
+            <thead>
+                <tr>
+                    <th>Forecast Date</th>
+                    <th>Predicted Sales Revenue</th>
+                    <th>ML Model Used</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in recent_forecasts %}
+                <tr>
+                    <td><strong>{{ item.date }}</strong></td>
+                    <td style="color: var(--accent-emerald); font-weight: 700;">${{ item.forecasted_sales|floatformat:2 }}</td>
+                    <td><span class="badge badge-purple">{{ item.model_used }}</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="text-align: center; color: var(--text-muted);">No forecast generated yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endblock %}

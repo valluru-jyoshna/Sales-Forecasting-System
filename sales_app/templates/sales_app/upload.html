@@ -1,0 +1,37 @@
+{% extends 'sales_app/base.html' %}
+
+{% block title %}Upload CSV | Sales Forecasting System{% endblock %}
+
+{% block content %}
+<div style="max-width: 680px; margin: 2rem auto;">
+    <div class="table-card">
+        <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem;">📁 Upload Historical Sales CSV</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+            Upload your historical transactions dataset to trigger automated cleaning, date feature engineering, Linear Regression & Decision Tree model training, and future forecasting.
+        </p>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group upload-dropzone" style="border: 2px dashed var(--border-color); border-radius: var(--radius-lg); padding: 2.5rem 1.5rem; text-align: center; background: rgba(15, 23, 42, 0.5); transition: all 0.3s ease;">
+                <div style="font-size: 3rem; margin-bottom: 0.75rem;">📄</div>
+                <label class="form-label" style="font-size: 1.1rem; color: var(--text-primary);">Drag & Drop CSV file here or click to select</label>
+                <div style="margin: 1rem 0;">
+                    {{ form.csv_file }}
+                </div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Supported header columns: <code>Date</code>, <code>Sales</code> (or <code>Quantity</code> & <code>UnitPrice</code>), <code>Category</code>, <code>CustomerID</code></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 1rem; padding: 0.9rem;">
+                🚀 Process CSV & Train Models
+            </button>
+        </form>
+
+        <div style="border-top: 1px solid var(--border-color); margin-top: 2rem; padding-top: 1.5rem; text-align: center;">
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.75rem;">Want to test the app immediately without uploading your own CSV?</p>
+            <a href="{% url 'load_sample_data' %}" class="btn btn-secondary" style="width: 100%; justify-content: center;">
+                ✨ Load Built-In 2-Year Sample Dataset
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'sales_app/base.html' %}
+
+{% block title %}Customer Segmentation | Sales Forecasting System{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2 style="font-size: 1.6rem; font-weight: 800; margin-bottom: 0.5rem;">🎯 K-Means Customer RFM Segmentation</h2>
+    <p style="color: var(--text-secondary);">
+        Customer grouping based on Recency, Frequency, and Monetary (RFM) metrics using Scikit-learn's K-Means clustering. (Completely decoupled from time-series regression forecasting).
+    </p>
+</div>
+
+{% if chart_b64 %}
+<div class="chart-card" style="margin-bottom: 2rem;">
+    <div class="chart-header">
+        <h3 class="chart-title">Customer RFM Cluster Distribution (Frequency vs Monetary Value)</h3>
+        <span class="badge badge-purple">K-Means Scatter Plot</span>
+    </div>
+    <img src="{{ chart_b64 }}" class="chart-img" alt="Customer Segmentation Chart">
+</div>
+{% endif %}
+
+<!-- Cluster Summary Cards -->
+<div class="stats-grid">
+    {% for name, stats in segment_stats.items %}
+    <div class="stat-card">
+        <div class="stat-label">{{ name }}</div>
+        <div class="stat-value" style="font-size: 1.6rem;">{{ stats.count }} Customers</div>
+        <div class="stat-subtext" style="color: var(--accent-cyan);">Total Revenue: ${{ stats.total_monetary|floatformat:2 }}</div>
+    </div>
+    {% empty %}
+    <div class="stat-card">
+        <div class="stat-label">Segmentation Status</div>
+        <div class="stat-value" style="font-size: 1.1rem; color: var(--text-muted);">Upload dataset with CustomerID to see RFM clusters.</div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Customer Table -->
+<div class="table-card">
+    <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">👥 Customer Segment Breakdown (First 50 Profiles)</h3>
+    <table class="styled-table">
+        <thead>
+            <tr>
+                <th>Customer ID</th>
+                <th>Recency (Days Ago)</th>
+                <th>Purchase Frequency</th>
+                <th>Monetary Value ($ Total)</th>
+                <th>Assigned RFM Segment</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in segments %}
+            <tr>
+                <td><strong>{{ c.customer_id }}</strong></td>
+                <td>{{ c.recency|floatformat:0 }} days</td>
+                <td>{{ c.frequency|floatformat:0 }} orders</td>
+                <td style="color: var(--accent-emerald); font-weight: 700;">${{ c.monetary|floatformat:2 }}</td>
+                <td><span class="badge badge-success">{{ c.segment_name }}</span></td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-muted);">No customer segments calculated yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

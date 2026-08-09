@@ -1,0 +1,74 @@
+{% extends 'sales_app/base.html' %}
+
+{% block title %}ML Models Evaluation | Sales Forecasting System{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2 style="font-size: 1.6rem; font-weight: 800; margin-bottom: 0.5rem;">🤖 Machine Learning Model Evaluation</h2>
+    <p style="color: var(--text-secondary);">
+        Comparison of Linear Regression vs Decision Tree Regression trained on 80% chronological historical data and evaluated on 20% test holdout set.
+    </p>
+</div>
+
+<!-- Metrics Comparison Table -->
+<div class="table-card">
+    <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">📊 Model Evaluation Summary</h3>
+    <table class="styled-table">
+        <thead>
+            <tr>
+                <th>Model Name</th>
+                <th>Mean Absolute Error (MAE)</th>
+                <th>Root Mean Squared Error (RMSE)</th>
+                <th>R² Score (Variance Explained)</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in metrics %}
+            <tr {% if m.is_best %}style="background: rgba(56, 189, 248, 0.06);"{% endif %}>
+                <td><strong>{{ m.model_name }}</strong></td>
+                <td>${{ m.mae|floatformat:2 }}</td>
+                <td>${{ m.rmse|floatformat:2 }}</td>
+                <td style="font-weight: 700; color: {% if m.r2_score > 0 %}var(--accent-emerald){% else %}var(--accent-rose){% endif %};">
+                    {{ m.r2_score|floatformat:4 }}
+                </td>
+                <td>
+                    {% if m.is_best %}
+                        <span class="badge badge-success">🏆 Best Selected Model</span>
+                    {% else %}
+                        <span class="badge badge-purple">Evaluated</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-muted);">No trained models available. Please upload sales data.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Charts Grid -->
+<div class="charts-grid">
+    <div class="chart-card">
+        <div class="chart-header">
+            <h3 class="chart-title">Actual vs Predicted Target Values</h3>
+            <span class="badge badge-purple">Test Set</span>
+        </div>
+        {% if charts.actual_vs_predicted %}
+            <img src="{{ charts.actual_vs_predicted }}" class="chart-img" alt="Actual vs Predicted Chart">
+        {% endif %}
+    </div>
+
+    <div class="chart-card">
+        <div class="chart-header">
+            <h3 class="chart-title">Model Metrics Bar Comparison</h3>
+            <span class="badge badge-cyan">MAE, RMSE & R²</span>
+        </div>
+        {% if charts.model_comparison %}
+            <img src="{{ charts.model_comparison }}" class="chart-img" alt="Model Comparison Chart">
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

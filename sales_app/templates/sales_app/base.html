@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sales Forecasting System{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="{% url 'dashboard' %}" class="nav-brand">
+            ⚡ <span>SalesPredict AI</span>
+        </a>
+        <ul class="nav-menu">
+            <li><a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+            <li><a href="{% url 'upload_csv' %}" class="nav-link {% if request.resolver_match.url_name == 'upload_csv' %}active{% endif %}">Upload CSV</a></li>
+            <li><a href="{% url 'models_overview' %}" class="nav-link {% if request.resolver_match.url_name == 'models_overview' %}active{% endif %}">ML Models</a></li>
+            <li><a href="{% url 'forecast_workspace' %}" class="nav-link {% if request.resolver_match.url_name == 'forecast_workspace' %}active{% endif %}">Future Forecast</a></li>
+            <li><a href="{% url 'segmentation_overview' %}" class="nav-link {% if request.resolver_match.url_name == 'segmentation_overview' %}active{% endif %}">Segmentation</a></li>
+        </ul>
+    </nav>
+
+    <!-- Container -->
+    <main class="container">
+        {% if messages %}
+            <div class="alert-messages">
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}error{% else %}success{% endif %}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Sales Forecasting System — Powered by Python, Scikit-learn & Django</p>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

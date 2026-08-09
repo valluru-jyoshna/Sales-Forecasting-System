@@ -1,0 +1,34 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# Database
+db.sqlite3
+db.sqlite3-journal
+
+# Media & Generated Artifacts
+media/csv_uploads/
+media/test_*
+
+# IDE & Editor Configs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+.env
+staticfiles/
+.env 
+staticfiles/ 
+media/generated_charts/
+media/trained_models/
